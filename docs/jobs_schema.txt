@@ -1,0 +1,62 @@
+3) DB schema
+Table 1: jobs
+
+This stores the current truth of the job.
+
+Recommended columns
+Column	Type	Purpose
+id	UUID	primary key
+type	ENUM	OVERLAY / TRANSCODE / EXTRACT
+status	ENUM	PENDING / RUNNING / RETRY_PENDING / SUCCEEDED / FAILED / CANCELED
+input_bucket	VARCHAR	MinIO bucket
+input_object_key	TEXT	input video path
+output_bucket	VARCHAR	output bucket
+output_object_key	TEXT	output path if produced
+parameters	JSONB	job-specific config
+result_metadata	JSONB	output duration, codec, size, etc.
+error_code	VARCHAR	machine-friendly error
+error_message	TEXT	latest failure reason
+max_attempts	INT	retry cap
+attempts_used	INT	how many attempts have been consumed
+current_attempt_no	INT	currently active or last attempt number
+available_at	TIMESTAMPTZ	when job becomes runnable
+claimed_by_worker	VARCHAR	worker id owning lease
+lease_expires_at	TIMESTAMPTZ	worker lease expiry
+last_heartbeat_at	TIMESTAMPTZ	last heartbeat time
+priority	SMALLINT	optional future scheduling
+idempotency_key	VARCHAR	dedupe repeated submit requests
+trace_id	VARCHAR	tracing / observability
+submitted_by	VARCHAR	optional actor
+created_at	TIMESTAMPTZ	insert time
+updated_at	TIMESTAMPTZ	last update
+completed_at	TIMESTAMPTZ	success/failure completion time
+version	BIGINT	optimistic locking
+Table 2: job_attempts
+
+This stores the history of each execution attempt.
+
+Recommended columns
+Column	Type	Purpose
+id	UUID	primary key
+job_id	UUID	FK to jobs
+attempt_no	INT	1, 2, 3...
+status	ENUM	RUNNING / SUCCEEDED / FAILED / LEASE_EXPIRED / CANCELED
+worker_id	VARCHAR	which worker ran it
+started_at	TIMESTAMPTZ	attempt start
+last_heartbeat_at	TIMESTAMPTZ	heartbeat on this attempt
+lease_expires_at	TIMESTAMPTZ	attempt lease expiry
+ended_at	TIMESTAMPTZ	attempt finish
+ffmpeg_command	TEXT	exact command run
+exit_code	INT	ffmpeg exit code
+error_code	VARCHAR	normalized error type
+error_message	TEXT	detailed reason
+logs_object_key	TEXT	optional path for logs
+attempt_metadata	JSONB	timing, retries, file info
+created_at	TIMESTAMPTZ	row creation
+updated_at	TIMESTAMPTZ	row update
+
+Constraint:
+
+UNIQUE(job_id, attempt_no)
+
+That guarantees attempt numbering is stable.

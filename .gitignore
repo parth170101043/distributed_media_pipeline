@@ -1,0 +1,26 @@
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+
+# Maven / Java (Gateway)
+gateway/target/
+*.jar
+*.war
+*.class
+
+# Python (Worker)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.env
+
+# Logs
+*.log
