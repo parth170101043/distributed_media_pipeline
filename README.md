@@ -63,6 +63,15 @@ Upload your files into these specific folders within the `media-files` bucket:
 
   * `input/demo.mp4`
   * `subtitles/demo.srt`
+----
+## Output 
+
+Output videos can be found in MinIO
+For Overlay   Tasks: Outputs will be in `media-files` bucket, overlay folder.
+For Transcode Tasks: Outputs will be in `media-files` bucket, Transcode folder.
+For Extract   Tasks: Outputs will be in `media-files` bucket, Extract folder.
+
+Naming: {job_type_lower}/{input_stem}_{timestamp}_{job_id}.mp4/mp3
 
 -----
 
